@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="EuroPass — European Travel Pass application and verification portal.">
+    <title>EuroPass - European Travel Pass Application Portal</title>
+    <style>
+        :root {
+            --eu-navy-dark: #06162c;
+            --eu-navy-mid: #0c294d;
+            --eu-navy-bright: #153d6b;
+            --eu-teal: #00B2A9;
+            --eu-silver: #a0aec0;
+            --eu-bg-ice: #f0f4f8;
+            --eu-card-white: #ffffff;
+            --text-dark: #0b2240;
+            --text-gray: #5a6e85;
+            --success-green: #166534;
+            --success-bg: #f0fdf4;
+            --error-red: #e53e3e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--eu-bg-ice);
+            color: var(--text-dark);
+            line-height: 1.5;
+        }
+
+        .hero-banner {
+            background: linear-gradient(135deg, var(--eu-navy-dark) 0%, var(--eu-navy-mid) 40%, var(--eu-navy-bright) 100%);
+            color: #ffffff;
+            padding: 3.5rem 2rem 4.5rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-banner::after {
+            content: "";
+            position: absolute;
+            bottom: -20px;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: var(--eu-bg-ice);
+            clip-path: ellipse(60% 40% at 50% 100%);
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero-logo svg {
+            height: 45px;
+            fill: #ffffff;
+        }
+
+        .hero-logo-text h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            line-height: 1;
+        }
+
+        .hero-logo-text span {
+            font-size: 0.8rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            opacity: 0.8;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .main-container {
+            max-width: 950px;
+            margin: -2.5rem auto 4rem auto;
+            padding: 0 1.5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .app-card {
+            background: var(--eu-card-white);
+            border-radius: 16px;
+            box-shadow: 0 10px 35px rgba(6, 22, 44, 0.12);
+            padding: 3rem;
+        }
+
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3.5rem;
+            position: relative;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .progress-bar::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background-color: #e2e8f0;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        .step-node {
+            background: var(--eu-card-white);
+            border: 3px solid #e2e8f0;
+            color: var(--text-gray);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            z-index: 2;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .step-node.active {
+            border-color: var(--eu-teal);
+            background-color: var(--eu-teal);
+            color: white;
+            box-shadow: 0 0 12px rgba(0, 178, 169, 0.4);
+        }
+
+        .step-node.completed {
+            border-color: var(--eu-navy-mid);
+            background-color: var(--eu-navy-mid);
+            color: white;
+        }
+
+        .wizard-view {
+            display: none;
+        }
+
+        .wizard-view.active {
+            display: block;
+        }
+
+        h2.step-title {
+            font-size: 1.4rem;
+            color: var(--eu-navy-dark);
+            margin-bottom: 2rem;
+            font-weight: 700;
+            border-bottom: 2px solid #edf2f7;
+            padding-bottom: 0.75rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media(min-width: 650px) {
+            .form-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-gray);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 1rem;
+            color: var(--text-dark);
+            font-weight: 600;
+            transition: all 0.2s ease;
+            background-color: #f8fafc;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--eu-teal);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(0, 178, 169, 0.1);
+        }
+
+        .upload-wrapper {
+            border: 2px dashed var(--eu-teal);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            background-color: #fafdfd;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+
+        .upload-wrapper:hover {
+            background-color: #f0fdfa;
+        }
+
+        .pricing-table {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .pricing-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-gray);
+        }
+
+        .pricing-item.total-row {
+            border-top: 2px dashed #cbd5e0;
+            padding-top: 0.75rem;
+            margin-top: 0.75rem;
+            font-weight: 800;
+            color: var(--eu-navy-dark);
+            font-size: 1.2rem;
+        }
+
+        .currency-converter-box {
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .currency-label {
+            font-weight: 700;
+            color: #166534;
+            font-size: 0.95rem;
+        }
+
+        .currency-value {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #14532d;
+        }
+
+        .address-box {
+            background-color: #edf2f7;
+            border-left: 4px solid var(--eu-teal);
+            padding: 1rem;
+            border-radius: 0 8px 8px 0;
+            margin: 1.25rem 0;
+            font-family: monospace;
+            font-size: 1.05rem;
+            word-break: break-all;
+            font-weight: 700;
+            color: var(--eu-navy-dark);
+            letter-spacing: 0.5px;
+        }
+
+        .guidance-box {
+            background-color: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.75rem;
+            color: #92400e;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.05);
+        }
+
+        .guidance-box h4 {
+            font-size: 1.05rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #78350f;
+            border-bottom: 1px dashed #fcd34d;
+            padding-bottom: 0.5rem;
+        }
+
+        .steps-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+            margin-top: 1rem;
+        }
+
+        @media(min-width: 700px) {
+            .steps-container { grid-template-columns: 1fr 1fr; }
+        }
+
+        .step-block {
+            background-color: rgba(255, 255, 255, 0.6);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(217, 119, 6, 0.2);
+        }
+
+        .step-block h5 {
+            color: #78350f;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .step-block ol {
+            padding-left: 1.1rem;
+            font-size: 0.85rem;
+        }
+
+        .step-block li {
+            margin-bottom: 0.4rem;
+            color: #78350f;
+            font-weight: 500;
+        }
+
+        .actions-tray {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2.5rem;
+        }
+
+        .action-btn {
+            padding: 0.85rem 2rem;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-fill {
+            background-color: var(--eu-navy-dark);
+            color: white;
+            box-shadow: 0 4px 12px rgba(6, 22, 44, 0.15);
+        }
+
+        .btn-fill:hover {
+            background-color: var(--eu-navy-mid);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background-color: #e2e8f0;
+            color: var(--text-dark);
+        }
+
+        .btn-outline:hover {
+            background-color: #cbd5e0;
+        }
+
+        .alert-error {
+            color: var(--error-red);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            display: none;
+            font-weight: 700;
+        }
+
+        /* PREMIUM DYNAMIC WELCOME BANNER */
+        .welcome-greet-banner {
+            background: linear-gradient(135deg, #166534 0%, #14532d 100%);
+            color: #ffffff;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 6px 20px rgba(20, 83, 45, 0.15);
+        }
+
+        .welcome-greet-banner h3 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 0.35rem;
+        }
+
+        .welcome-greet-banner p {
+            opacity: 0.95;
+            font-size: 1.05rem;
+            font-weight: 500;
+        }
+
+        /* CLEAR INSTRUCTION BOX FOR DISPATCH */
+        .fulfillment-notice-box {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border-left: 5px solid #d97706;
+            border-radius: 8px;
+            padding: 1.75rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 4px 15px rgba(217, 119, 6, 0.08);
+        }
+
+        .fulfillment-notice-box h4 {
+            color: #92400e;
+            font-size: 1.15rem;
+            margin-bottom: 0.5rem;
+            font-weight: 800;
+        }
+
+        .fulfillment-notice-box p {
+            color: #78350f;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+
+        .card-download-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 3.5rem;
+            background: #ffffff;
+            padding: 2rem;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            width: 100%;
+        }
+
+        /* Fixed-size card viewport — layout never reflows, only scales */
+        .ep-document-viewport {
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .ep-document-scale-wrap {
+            width: 720px;
+            height: 480px;
+            flex-shrink: 0;
+            transform-origin: top center;
+        }
+
+        /* EUROPE PASS DOCUMENT — fixed 720×480 design canvas */
+        .europe-pass-document {
+            width: 720px;
+            height: 480px;
+            background: #ffffff;
+            border: 3px solid #0d2847;
+            border-radius: 14px;
+            box-shadow: 0 12px 40px rgba(13, 40, 71, 0.15);
+            overflow: hidden;
+            position: relative;
+            font-family: Georgia, "Times New Roman", serif;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ep-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px 10px;
+            border-bottom: 2px solid #e8eef5;
+            background: #fff;
+            position: relative;
+            z-index: 3;
+            flex-shrink: 0;
+        }
+
+        .ep-eu-flag {
+            width: 72px;
+            height: 48px;
+            flex-shrink: 0;
+            border: 1px solid #cbd5e0;
+        }
+
+        .ep-title-block {
+            text-align: center;
+            flex: 1;
+            padding: 0 0.75rem;
+        }
+
+        .ep-title-block h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0d2847;
+            letter-spacing: 2px;
+            margin: 0;
+            line-height: 1.1;
+            font-family: Georgia, "Times New Roman", serif;
+        }
+
+        .ep-title-block p {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #1e4d8c;
+            letter-spacing: 1.5px;
+            margin: 0.35rem 0 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .ep-shield {
+            width: 56px;
+            height: 64px;
+            flex-shrink: 0;
+        }
+
+        .ep-body {
+            display: grid;
+            grid-template-columns: 140px 1fr 88px;
+            grid-template-rows: 1fr auto;
+            gap: 0 12px;
+            padding: 16px 18px 10px;
+            position: relative;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .ep-map-watermark {
+            position: absolute;
+            right: 5%;
+            top: 8%;
+            width: 55%;
+            height: 75%;
+            opacity: 0.12;
+            pointer-events: none;
+            z-index: 0;
+            object-fit: contain;
+        }
+
+        .ep-left-col {
+            grid-row: 1 / 3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .ep-photo {
+            width: 120px;
+            height: 145px;
+            border: 2px solid #94a3b8;
+            background: #f1f5f9;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ep-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .ep-seal {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 3px double #1e4d8c;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: radial-gradient(circle, #f8fafc 0%, #e8eef5 100%);
+            padding: 0.35rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .ep-seal-top {
+            font-size: 0.45rem;
+            font-weight: 800;
+            color: #1e4d8c;
+            letter-spacing: 0.5px;
+            line-height: 1.1;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .ep-seal-center {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #0d2847;
+            line-height: 1;
+            margin: 0.15rem 0;
+        }
+
+        .ep-seal-stars {
+            font-size: 0.5rem;
+            color: #c9a227;
+            letter-spacing: 2px;
+        }
+
+        .ep-seal-bottom {
+            font-size: 0.42rem;
+            font-weight: 800;
+            color: #1e4d8c;
+            letter-spacing: 0.3px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .ep-details {
+            grid-column: 2;
+            grid-row: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            position: relative;
+            z-index: 2;
+            padding-top: 0.25rem;
+        }
+
+        .ep-row {
+            font-size: 0.88rem;
+            line-height: 1.45;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .ep-label {
+            font-weight: 700;
+            color: #1e4d8c;
+        }
+
+        .ep-value {
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .ep-signature-row {
+            margin-top: 0.75rem;
+            padding-top: 0.5rem;
+        }
+
+        .ep-signature {
+            font-family: "Segoe Script", "Brush Script MT", "Lucida Handwriting", cursive;
+            font-size: 1.35rem;
+            font-weight: 400;
+            color: #1e4d8c;
+            font-style: italic;
+            margin-left: 0.25rem;
+        }
+
+        .ep-qr {
+            grid-column: 3;
+            grid-row: 2;
+            align-self: end;
+            justify-self: end;
+            width: 80px;
+            height: 80px;
+            border: 1px solid #cbd5e0;
+            background: #fff;
+            padding: 4px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .ep-qr svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .ep-disclaimer {
+            background: #0d2847;
+            color: #ffffff;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            padding: 9px 12px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            flex-shrink: 0;
+        }
+
+        #btnDownload {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        /* App layout — responsive (card layout unchanged) */
+        @media (max-width: 768px) {
+            .hero-banner {
+                padding: 2.5rem 1.25rem 3.5rem;
+            }
+
+            .hero-logo-text h2 {
+                font-size: 1.65rem;
+            }
+
+            .hero-logo-text span {
+                font-size: 0.65rem;
+                letter-spacing: 2px;
+            }
+
+            .main-container {
+                padding: 0 1rem;
+                margin-bottom: 2.5rem;
+            }
+
+            .app-card {
+                padding: 1.5rem 1.25rem;
+            }
+
+            .progress-bar {
+                margin-bottom: 2rem;
+            }
+
+            h2.step-title {
+                font-size: 1.2rem;
+            }
+
+            .actions-tray {
+                flex-direction: column-reverse;
+                gap: 0.75rem;
+            }
+
+            .actions-tray .action-btn {
+                width: 100%;
+            }
+
+            .currency-converter-box {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+
+            .currency-value {
+                font-size: 1.2rem;
+            }
+
+            .card-download-block {
+                padding: 1.25rem 0.75rem;
+            }
+
+            .welcome-greet-banner {
+                padding: 1.25rem;
+            }
+
+            .welcome-greet-banner h3 {
+                font-size: 1.25rem;
+            }
+
+            .fulfillment-notice-box {
+                padding: 1.25rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-logo {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .step-node {
+                width: 36px;
+                height: 36px;
+                font-size: 0.9rem;
+            }
+
+            .guidance-box {
+                padding: 1rem;
+            }
+
+            .steps-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .privacy-notice {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--text-gray);
+            line-height: 1.55;
+        }
+
+        .address-reveal-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .btn-reveal {
+            padding: 0.65rem 1.25rem;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            border: 2px solid var(--eu-teal);
+            background: #fff;
+            color: var(--eu-navy-dark);
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-reveal:hover {
+            background: var(--eu-teal);
+            color: #fff;
+        }
+
+        .address-box.masked {
+            letter-spacing: 2px;
+            color: var(--eu-silver);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="hero-banner">
+        <div class="hero-content">
+            <div class="hero-logo">
+                <svg viewBox="0 0 100 100">
+                    <path d="M10 80 C 40 50, 30 30, 90 20 C 60 40, 50 60, 10 80 Z"/>
+                </svg>
+                <div class="hero-logo-text">
+                    <h2>EuroPass</h2>
+                    <span>European Travel Pass Application Portal</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="app-card">
+            
+            <div class="progress-bar">
+                <div class="step-node active" id="node-1">1</div>
+                <div class="step-node" id="node-2">2</div>
+                <div class="step-node" id="node-3">3</div>
+            </div>
+
+            <div class="wizard-view active" id="view-step-1">
+                <h2 class="step-title">1. Identity Profile Registration</h2>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="inputFirstName">Given Names / First Name</label>
+                        <input type="text" id="inputFirstName" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="inputLastName">Surname / Last Name</label>
+                        <input type="text" id="inputLastName" class="form-input">
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="inputPassport">Passport Serial Number</label>
+                        <input type="text" id="inputPassport" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="inputDOB">Date of Birth</label>
+                        <input type="date" id="inputDOB" class="form-input">
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="inputResidence">Country of Nationality</label>
+                        <select id="inputResidence" class="form-input">
+                            <option value="">Select your passport issuing nation...</option>
+                            <option value="United States">United States (USD)</option>
+                            <option value="United Kingdom">United Kingdom (GBP)</option>
+                            <option value="South Africa">South Africa (ZAR)</option>
+                            <option value="Philippines">Philippines (PHP)</option>
+                            <option value="Afghanistan">Afghanistan</option>
+                            <option value="Albania">Albania</option>
+                            <option value="Algeria">Algeria</option>
+                            <option value="Andorra">Andorra</option>
+                            <option value="Angola">Angola</option>
+                            <option value="Antigua and Barbuda">Antigua and Barbuda</option>
+                            <option value="Argentina">Argentina</option>
+                            <option value="Armenia">Armenia</option>
+                            <option value="Australia">Australia</option>
+                            <option value="Austria">Austria</option>
+                            <option value="Azerbaijan">Azerbaijan</option>
+                            <option value="Bahamas">Bahamas</option>
+                            <option value="Bahrain">Bahrain</option>
+                            <option value="Bangladesh">Bangladesh</option>
+                            <option value="Barbados">Barbados</option>
+                            <option value="Belarus">Belarus</option>
+                            <option value="Belgium">Belgium</option>
+                            <option value="Belize">Belize</option>
+                            <option value="Benin">Benin</option>
+                            <option value="Bhutan">Bhutan</option>
+                            <option value="Bolivia">Bolivia</option>
+                            <option value="Bosnia and Herzegovina">Bosnia and Herzegovina</option>
+                            <option value="Botswana">Botswana</option>
+                            <option value="Brazil">Brazil</option>
+                            <option value="Brunei">Brunei</option>
+                            <option value="Bulgaria">Bulgaria</option>
+                            <option value="Burkina Faso">Burkina Faso</option>
+                            <option value="Burundi">Burundi</option>
+                            <option value="Cabo Verde">Cabo Verde</option>
+                            <option value="Cambodia">Cambodia</option>
+                            <option value="Cameroon">Cameroon</option>
+                            <option value="Canada">Canada</option>
+                            <option value="Central African Republic">Central African Republic</option>
+                            <option value="Chad">Chad</option>
+                            <option value="Chile">Chile</option>
+                            <option value="China">China</option>
+                            <option value="Colombia">Colombia</option>
+                            <option value="Comoros">Comoros</option>
+                            <option value="Congo">Congo</option>
+                            <option value="Costa Rica">Costa Rica</option>
+                            <option value="Croatia">Croatia</option>
+                            <option value="Cuba">Cuba</option>
+                            <option value="Cyprus">Cyprus</option>
+                            <option value="Czechia">Czechia</option>
+                            <option value="Denmark">Denmark</option>
+                            <option value="Djibouti">Djibouti</option>
+                            <option value="Dominica">Dominica</option>
+                            <option value="Dominican Republic">Dominican Republic</option>
+                            <option value="Ecuador">Ecuador</option>
+                            <option value="Egypt">Egypt</option>
+                            <option value="El Salvador">El Salvador</option>
+                            <option value="Equatorial Guinea">Equatorial Guinea</option>
+                            <option value="Eritrea">Eritrea</option>
+                            <option value="Estonia">Estonia</option>
+                            <option value="Eswatini">Eswatini</option>
+                            <option value="Ethiopia">Ethiopia</option>
+                            <option value="Fiji">Fiji</option>
+                            <option value="Finland">Finland</option>
+                            <option value="France">France</option>
+                            <option value="Gabon">Gabon</option>
+                            <option value="Gambia">Gambia</option>
+                            <option value="Georgia">Georgia</option>
+                            <option value="Germany">Germany</option>
+                            <option value="Ghana">Ghana</option>
+                            <option value="Greece">Greece</option>
+                            <option value="Grenada">Grenada</option>
+                            <option value="Guatemala">Guatemala</option>
+                            <option value="Guinea">Guinea</option>
+                            <option value="Guyana">Guyana</option>
+                            <option value="Haiti">Haiti</option>
+                            <option value="Honduras">Honduras</option>
+                            <option value="Hungary">Hungary</option>
+                            <option value="Iceland">Iceland</option>
+                            <option value="India">India</option>
+                            <option value="Indonesia">Indonesia</option>
+                            <option value="Iran">Iran</option>
+                            <option value="Iraq">Iraq</option>
+                            <option value="Ireland">Ireland</option>
+                            <option value="Israel">Israel</option>
+                            <option value="Italy">Italy</option>
+                            <option value="Jamaica">Jamaica</option>
+                            <option value="Japan">Japan</option>
+                            <option value="Jordan">Jordan</option>
+                            <option value="Kazakhstan">Kazakhstan</option>
+                            <option value="Kenya">Kenya</option>
+                            <option value="Kiribati">Kiribati</option>
+                            <option value="Kuwait">Kuwait</option>
+                            <option value="Kyrgyzstan">Kyrgyzstan</option>
+                            <option value="Laos">Laos</option>
+                            <option value="Latvia">Latvia</option>
+                            <option value="Lebanon">Lebanon</option>
+                            <option value="Lesotho">Lesotho</option>
+                            <option value="Liberia">Liberia</option>
+                            <option value="Libya">Libya</option>
+                            <option value="Liechtenstein">Liechtenstein</option>
+                            <option value="Lithuania">Lithuania</option>
+                            <option value="Luxembourg">Luxembourg</option>
+                            <option value="Madagascar">Madagascar</option>
+                            <option value="Malawi">Malawi</option>
+                            <option value="Malaysia">Malaysia</option>
+                            <option value="Maldives">Maldives</option>
+                            <option value="Mali">Mali</option>
+                            <option value="Malta">Malta</option>
+                            <option value="Mauritania">Mauritania</option>
+                            <option value="Mauritius">Mauritius</option>
+                            <option value="Mexico">Mexico</option>
+                            <option value="Micronesia">Micronesia</option>
+                            <option value="Moldova">Moldova</option>
+                            <option value="Monaco">Monaco</option>
+                            <option value="Mongolia">Mongolia</option>
+                            <option value="Montenegro">Montenegro</option>
+                            <option value="Morocco">Morocco</option>
+                            <option value="Mozambique">Mozambique</option>
+                            <option value="Myanmar">Myanmar</option>
+                            <option value="Namibia">Namibia</option>
+                            <option value="Nauru">Nauru</option>
+                            <option value="Nepal">Nepal</option>
+                            <option value="Netherlands">Netherlands</option>
+                            <option value="Nicaragua">Nicaragua</option>
+                            <option value="Niger">Niger</option>
+                            <option value="Nigeria">Nigeria</option>
+                            <option value="North Korea">North Korea</option>
+                            <option value="North Macedonia">North Macedonia</option>
+                            <option value="Norway">Norway</option>
+                            <option value="Oman">Oman</option>
+                            <option value="Pakistan">Pakistan</option>
+                            <option value="Palau">Palau</option>
+                            <option value="Panama">Panama</option>
+                            <option value="Papua New Guinea">Papua New Guinea</option>
+                            <option value="Paraguay">Paraguay</option>
+                            <option value="Peru">Peru</option>
+                            <option value="Poland">Poland</option>
+                            <option value="Portugal">Portugal</option>
+                            <option value="Qatar">Qatar</option>
+                            <option value="Romania">Romania</option>
+                            <option value="Russia">Russia</option>
+                            <option value="Rwanda">Rwanda</option>
+                            <option value="Samoa">Samoa</option>
+                            <option value="San Marino">San Marino</option>
+                            <option value="Saudi Arabia">Saudi Arabia</option>
+                            <option value="Senegal">Senegal</option>
+                            <option value="Serbia">Serbia</option>
+                            <option value="Seychelles">Seychelles</option>
+                            <option value="Sierra Leone">Sierra Leone</option>
+                            <option value="Singapore">Singapore</option>
+                            <option value="Slovakia">Slovakia</option>
+                            <option value="Slovenia">Slovenia</option>
+                            <option value="Solomon Islands">Solomon Islands</option>
+                            <option value="Somalia">Somalia</option>
+                            <option value="Spain">Spain</option>
+                            <option value="Sri Lanka">Sri Lanka</option>
+                            <option value="Sudan">Sudan</option>
+                            <option value="Suriname">Suriname</option>
+                            <option value="Sweden">Sweden</option>
+                            <option value="Switzerland">Switzerland</option>
+                            <option value="Syria">Syria</option>
+                            <option value="Tajikistan">Tajikistan</option>
+                            <option value="Tanzania">Tanzania</option>
+                            <option value="Thailand">Thailand</option>
+                            <option value="Timor-Leste">Timor-Leste</option>
+                            <option value="Togo">Togo</option>
+                            <option value="Tonga">Tonga</option>
+                            <option value="Tunisia">Tunisia</option>
+                            <option value="Turkey">Turkey</option>
+                            <option value="Turkmenistan">Turkmenistan</option>
+                            <option value="Tuvalu">Tuvalu</option>
+                            <option value="Uganda">Uganda</option>
+                            <option value="Ukraine">Ukraine</option>
+                            <option value="United Arab Emirates">United Arab Emirates</option>
+                            <option value="Uruguay">Uruguay</option>
+                            <option value="Uzbekistan">Uzbekistan</option>
+                            <option value="Vanuatu">Vanuatu</option>
+                            <option value="Venezuela">Venezuela</option>
+                            <option value="Vietnam">Vietnam</option>
+                            <option value="Yemen">Yemen</option>
+                            <option value="Zambia">Zambia</option>
+                            <option value="Zimbabwe">Zimbabwe</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Biometric Portrait Upload</label>
+                        <div class="upload-wrapper" onclick="document.getElementById('hiddenFileInput').click()">
+                            <input type="file" id="hiddenFileInput" style="display:none;" accept="image/*">
+                            <strong style="color: var(--eu-teal); font-size: 0.95rem;">Select Photo Asset</strong>
+                            <div id="uploadFeedback" style="margin-top: 0.4rem; font-size: 0.85rem; font-weight: 700; color: var(--eu-navy-dark);"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="actions-tray" style="justify-content: flex-end;">
+                    <button type="button" class="action-btn btn-fill" onclick="navigateStep2()">Continue to Verification</button>
+                </div>
+            </div>
+
+            <div class="wizard-view" id="view-step-2">
+                <h2 class="step-title">2. Processing Validation</h2>
+                
+                <div class="pricing-table">
+                    <div class="pricing-item total-row">
+                        <span>EuroPass Application:</span>
+                        <span id="fee-total-eur">€25.00 EUR</span>
+                    </div>
+                </div>
+
+                <div class="currency-converter-box">
+                    <div>
+                        <div class="currency-label" id="fx-title">Automated conversion to your country currency</div>
+                    </div>
+                    <div class="currency-value" id="fx-amount">--</div>
+                </div>
+                <p id="fx-rate-note" style="font-size: 0.75rem; color: var(--text-gray); margin: -0.5rem 0 1rem 0; text-align: center;"></p>
+
+                <p style="font-size: 0.95rem; margin-bottom: 0.5rem; font-weight: 500;">Pay with <strong>Binance</strong> or <strong>OKX</strong> using the <strong>USDT (TRC20)</strong> address below. If you need help, contact your agent to assist with payment and to send your receipt.</p>
+
+                <div class="address-reveal-row">
+                    <div class="address-box masked" id="networkAddress" aria-live="polite">••••••••••••••••••••••••••••••••••••</div>
+                    <button type="button" class="btn-reveal" id="btnRevealAddress" onclick="revealPaymentAddress()">Reveal Payment Address</button>
+                </div>
+                
+                <p style="font-size: 0.8rem; color: var(--text-gray); margin-bottom: 1.25rem; line-height: 1.4;">
+                    * Network Targeting Protocol: <strong>TRC-20 Layer Implementation</strong>.<br>
+                    * Designated Asset Coin Class: <strong>USDT (Tether)</strong>.<br>
+                    * Dispatch receipt screenshots to <a href="#" id="supportEmailLink" style="color: var(--eu-teal); font-weight: 700;"></a> to authorize database synchronization.
+                </p>
+
+                <div class="guidance-box">
+                    <h4>💡 Exchange Platform & Agent Payment Guidance</h4>
+                    <p>If you do not have a Binance or OKX exchange account, please ask your personal agent to guide you on how to make the secure processing payment, or write an immediate email to <a href="#" id="supportEmailLink2" style="color: #92400e; font-weight: 800; text-decoration: underline;"></a> for alternative processing options.</p>
+                    
+                    <div class="steps-container">
+                        <div class="step-block">
+                            <h5>Option A: Binance App Steps</h5>
+                            <ol>
+                                <li>Open Binance & go to <strong>Wallets</strong> &rarr; <strong>Funding</strong>/<strong>Spot</strong>.</li>
+                                <li>Tap <strong>Withdraw</strong> and select <strong>USDT</strong>.</li>
+                                <li>Choose <strong>Send via Crypto Network</strong>.</li>
+                                <li>Paste the address: <code class="pay-addr-hint" style="word-break:break-all; font-weight:700; background:#fef3c7; color:#78350f;">Reveal address above first</code></li>
+                                <li>Set Network strictly to <strong>Tron (TRC20)</strong>.</li>
+                                <li>Input total amount, tap <strong>Withdraw</strong>, and complete security verification keys.</li>
+                            </ol>
+                        </div>
+                        <div class="step-block">
+                            <h5>Option B: OKX App Steps</h5>
+                            <ol>
+                                <li>Open OKX and go to <strong>Assets</strong> &rarr; <strong>Withdraw</strong>.</li>
+                                <li>Select <strong>USDT</strong> &rarr; <strong>On-chain transfer method</strong>.</li>
+                                <li>Paste the address: <code class="pay-addr-hint" style="word-break:break-all; font-weight:700; background:#fef3c7; color:#78350f;">Reveal address above first</code></li>
+                                <li>Choose Withdrawal Network: <strong>USDT-TRC20</strong>.</li>
+                                <li>Enter required transfer amount.</li>
+                                <li>Tap <strong>Submit</strong> and pass 2FA authorization checks.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 1.5rem;">
+                    <label for="voucherCode" style="color: var(--eu-navy-dark); font-weight: 800;">Enter your payment receipt reference number to download your EuroPass</label>
+                    <input type="text" id="voucherCode" class="form-input" style="border: 2px solid var(--eu-teal); background-color: #fff;" autocomplete="off">
+                    <div class="alert-error" id="errorVoucher">Sequence Exception: The entry verification sequence is unallocated in the current block ledger.</div>
+                </div>
+
+                <div class="actions-tray">
+                    <button type="button" class="action-btn btn-outline" onclick="navigateBack1()">Modify Profile Data</button>
+                    <button type="button" class="action-btn btn-fill" onclick="processValidation()">Verify Ledger & Authorize</button>
+                </div>
+            </div>
+
+            <div class="wizard-view" id="view-step-3">
+                
+                <div class="welcome-greet-banner">
+                    <h3>Thank you and Welcome to Europe, <span id="clientGreetName">Visitor</span>!</h3>
+                    <p>Your Euro Pass application has been securely processed and allocated.</p>
+                </div>
+                
+                <div class="fulfillment-notice-box">
+                    <h4>✉ Physical Hard Copy & Smart Card Production Mandate</h4>
+                    <p>
+                        <strong>PLEASE NOTE:</strong> The downloadable document below is an official verification digital <strong>COPY</strong>. 
+                        To have your <strong>original high-durability physical travel folder card</strong> printed and finalized, you must email the downloaded file immediately to <a href="#" id="supportEmailLink3" style="color: #b45309; font-weight: 800; text-decoration: underline;"></a>.
+                        <br><br>
+                        Once your email is received, the original hard copy will be printed immediately. You can <strong>collect it directly upon arrival at the European border entry point</strong>, or we can <strong>send it directly to your employer</strong> before your departure.
+                    </p>
+                </div>
+
+                <div class="card-download-block" id="cardBlock">
+                    <div class="ep-document-viewport" id="epDocumentViewport">
+                    <div class="ep-document-scale-wrap" id="epDocumentScaleWrap">
+                    <div class="europe-pass-document" id="europePassDocument">
+                        <div class="ep-header">
+                            <svg class="ep-eu-flag" viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="90" height="60" fill="#003399"/>
+                                <g fill="#FFCC00" transform="translate(45,30)">
+                                    <polygon points="0,-18 1.76,-5.56 18,-5.56 2.29,2.12 7.42,18 0,7.35 -7.42,18 -2.29,2.12 -18,-5.56 -1.76,-5.56" transform="rotate(0)"/>
+                                    <polygon points="0,-18 1.76,-5.56 18,-5.56 2.29,2.12 7.42,18 0,7.35 -7.42,18 -2.29,2.12 -18,-5.56 -1.76,-5.56" transform="rotate(30)"/>
+                                    <polygon points="0,-18 1.76,-5.56 18,-5.56 2.29,2.12 7.42,18 0,7.35 -7.42,18 -2.29,2.12 -18,-5.56 -1.76,-5.56" transform="rotate(60)"/>
+                                    <polygon points="0,-18 1.76,-5.56 18,-5.56 2.29,2.12 7.42,18 0,7.35 -7.42,18 -2.29,2.12 -18,-5.56 -1.76,-5.56" transform="rotate(90)"/>
+                                    <polygon points="0,-18 1.76,-5.56 18,-5.56 2.29,2.12 7.42,18 0,7.35 -7.42,18 -2.29,2.12 -18,-5.56 -1.76,-5.56" transform="rotate(120)"/>
+                                    <polygon points="0,-18 1.76,-5.56 18,-5.56 2.29,2.12 7.42,18 0,7.35 -7.42,18 -2.29,2.12 -18,-5.56 -1.76,-5.56" transform="rotate(150)"/>
+                                    <polygon points="0,-18 1.76,-5.56 18,-5.56 2.29,2.12 7.42,18 0,7.35 -7.42,18 -2.29,2.12 -18,-5.56 -1.76,-5.56" transform="rotate(180)"/>
+                                    <polygon points="0,-18 1.76,-5.56 18,-5.56 2.29,2.12 7.42,18 0,7.35 -7.42,18 -2.29,2.12 -18,-5.56 -1.76,-5.56" transform="rotate(210)"/>
+                                    <polygon points="0,-18 1.76,-5.56 18,-5.56 2.29,2.12 7.42,18 0,7.35 -7.42,18 -2.29,2.12 -18,-5.56 -1.76,-5.56" transform="rotate(240)"/>
+                                    <polygon points="0,-18 1.76,-5.56 18,-5.56 2.29,2.12 7.42,18 0,7.35 -7.42,18 -2.29,2.12 -18,-5.56 -1.76,-5.56" transform="rotate(270)"/>
+                                    <polygon points="0,-18 1.76,-5.56 18,-5.56 2.29,2.12 7.42,18 0,7.35 -7.42,18 -2.29,2.12 -18,-5.56 -1.76,-5.56" transform="rotate(300)"/>
+                                    <polygon points="0,-18 1.76,-5.56 18,-5.56 2.29,2.12 7.42,18 0,7.35 -7.42,18 -2.29,2.12 -18,-5.56 -1.76,-5.56" transform="rotate(330)"/>
+                                </g>
+                            </svg>
+                            <div class="ep-title-block">
+                                <h1>EUROPE PASS</h1>
+                                <p>TEMPORARY TRAVEL DOCUMENT</p>
+                            </div>
+                            <svg class="ep-shield" viewBox="0 0 56 64" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M28 2 L52 12 L52 34 C52 48 40 58 28 62 C16 58 4 48 4 34 L4 12 Z" fill="#003399" stroke="#002266" stroke-width="1"/>
+                                <circle cx="28" cy="34" r="14" fill="none" stroke="#FFCC00" stroke-width="1.5"/>
+                                <ellipse cx="28" cy="36" rx="10" ry="12" fill="#5b9bd5" opacity="0.6"/>
+                                <circle cx="28" cy="20" r="2" fill="#FFCC00"/><circle cx="38" cy="24" r="2" fill="#FFCC00"/>
+                                <circle cx="42" cy="34" r="2" fill="#FFCC00"/><circle cx="38" cy="44" r="2" fill="#FFCC00"/>
+                                <circle cx="28" cy="48" r="2" fill="#FFCC00"/><circle cx="18" cy="44" r="2" fill="#FFCC00"/>
+                                <circle cx="14" cy="34" r="2" fill="#FFCC00"/><circle cx="18" cy="24" r="2" fill="#FFCC00"/>
+                            </svg>
+                        </div>
+
+                        <div class="ep-body">
+                            <img class="ep-map-watermark" crossorigin="anonymous" src="https://upload.wikimedia.org/wikipedia/commons/b/b7/Blank_map_of_Europe.svg" alt="">
+                            <div class="ep-left-col">
+                                <div class="ep-photo avatarDisplayBox"></div>
+                                <div class="ep-seal">
+                                    <span class="ep-seal-top">EUROPE PASS</span>
+                                    <span class="ep-seal-stars">★ ★</span>
+                                    <span class="ep-seal-center">EU</span>
+                                    <span class="ep-seal-stars">★ ★</span>
+                                    <span class="ep-seal-bottom">EU AUTHORISED</span>
+                                </div>
+                            </div>
+                            <div class="ep-details">
+                                <div class="ep-row"><span class="ep-label">Full Name:</span> <span class="ep-value cardOutName"></span></div>
+                                <div class="ep-row"><span class="ep-label">Age:</span> <span class="ep-value cardOutAge"></span></div>
+                                <div class="ep-row"><span class="ep-label">Country of Residence:</span> <span class="ep-value cardOutNation"></span></div>
+                                <div class="ep-row"><span class="ep-label">Passport Ref:</span> <span class="ep-value cardOutPassport"></span></div>
+                                <div class="ep-row"><span class="ep-label">Europe Temporary Number:</span> <span class="ep-value cardOutTempNo"></span></div>
+                                <div class="ep-row"><span class="ep-label">ADI System Serial Number:</span> <span class="ep-value cardOutAdiSerial"></span></div>
+                                <div class="ep-row"><span class="ep-label">Date Issued:</span> <span class="ep-value cardOutIssued"></span></div>
+                                <div class="ep-row"><span class="ep-label">Expiry Date:</span> <span class="ep-value cardOutExpiry"></span></div>
+                                <div class="ep-row ep-signature-row"><span class="ep-label">Signature:</span> <span class="cardOutSignature ep-signature"></span></div>
+                            </div>
+                            <div class="ep-qr">
+                                <svg viewBox="0 0 100 100" stroke="none">
+                                    <rect width="100" height="100" fill="#fff"/>
+                                    <rect x="8" y="8" width="28" height="28" fill="#0d2847"/>
+                                    <rect x="13" y="13" width="18" height="18" fill="#fff"/>
+                                    <rect x="18" y="18" width="8" height="8" fill="#0d2847"/>
+                                    <rect x="64" y="8" width="28" height="28" fill="#0d2847"/>
+                                    <rect x="69" y="13" width="18" height="18" fill="#fff"/>
+                                    <rect x="74" y="18" width="8" height="8" fill="#0d2847"/>
+                                    <rect x="8" y="64" width="28" height="28" fill="#0d2847"/>
+                                    <rect x="13" y="69" width="18" height="18" fill="#fff"/>
+                                    <rect x="18" y="74" width="8" height="8" fill="#0d2847"/>
+                                    <rect x="42" y="12" width="8" height="14" fill="#0d2847"/>
+                                    <rect x="42" y="38" width="12" height="8" fill="#0d2847"/>
+                                    <rect x="12" y="42" width="14" height="8" fill="#0d2847"/>
+                                    <rect x="68" y="44" width="14" height="10" fill="#0d2847"/>
+                                    <rect x="44" y="58" width="10" height="22" fill="#0d2847"/>
+                                    <rect x="64" y="68" width="18" height="14" fill="#0d2847"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="ep-disclaimer">THIS IS OFFICIAL DOCUMENT</div>
+                    </div>
+                    </div>
+                    </div>
+                    <button type="button" id="btnDownload" class="action-btn btn-fill" onclick="downloadEuropePass()" style="margin-top: 1.5rem; background-color: var(--eu-navy-dark); padding: 0.85rem 2rem;">Download Europe Pass</button>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script>
+        const FEE_EUR = 25;
+        const EP_CARD_WIDTH = 720;
+        const EP_CARD_HEIGHT = 480;
+
+        /* Sensitive config — not stored as plain text in HTML */
+        const _cfg = {
+            w: "VFZKVFZIQUtEcjhkRE5mUTNYb2pSczhURGFMMzdLQkZXRw==",
+            k: ["MTExNTU5NjQ5", "ODg4OTUwNjc="],
+            e: ["ZXVyb3Bhc3NhZGk=", "c3VwcG9ydA==", "QGdtYWls", "LmNvbQ=="]
+        };
+
+        function decodeCfg(part) {
+            try { return atob(part); } catch { return ""; }
+        }
+
+        function getWalletAddress() {
+            return decodeCfg(_cfg.w);
+        }
+
+        function getSupportEmail() {
+            return _cfg.e.map(decodeCfg).join("");
+        }
+
+        function getValidationKeys(firstName, lastName) {
+            const prefix = firstName.charAt(0).toUpperCase();
+            const suffix = lastName.charAt(0).toLowerCase();
+            return _cfg.k.map(function(part) {
+                return prefix + decodeCfg(part) + suffix;
+            });
+        }
+
+        function maskPassport(value) {
+            if (!value || value.length < 4) return "****";
+            return "****" + value.slice(-4);
+        }
+
+        function wireSupportEmailLinks() {
+            const email = getSupportEmail();
+            ["supportEmailLink", "supportEmailLink2", "supportEmailLink3"].forEach(function(id) {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.textContent = email;
+                    el.href = "mailto:" + email;
+                }
+            });
+        }
+
+        let paymentAddressRevealed = false;
+
+        function resetPaymentAddressDisplay() {
+            paymentAddressRevealed = false;
+            const box = document.getElementById("networkAddress");
+            const btn = document.getElementById("btnRevealAddress");
+            if (box) {
+                box.textContent = "••••••••••••••••••••••••••••••••••••";
+                box.classList.add("masked");
+            }
+            if (btn) {
+                btn.textContent = "Reveal Payment Address";
+                btn.disabled = false;
+            }
+            document.querySelectorAll(".pay-addr-hint").forEach(function(el) {
+                el.textContent = "Reveal address above first";
+            });
+        }
+
+        function revealPaymentAddress() {
+            const addr = getWalletAddress();
+            const box = document.getElementById("networkAddress");
+            const btn = document.getElementById("btnRevealAddress");
+            if (!box || !addr) return;
+
+            box.textContent = addr;
+            box.classList.remove("masked");
+            paymentAddressRevealed = true;
+
+            if (btn) {
+                btn.textContent = "Copy Address";
+                btn.onclick = copyPaymentAddress;
+            }
+
+            document.querySelectorAll(".pay-addr-hint").forEach(function(el) {
+                el.textContent = addr;
+            });
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(addr).catch(function() {});
+            }
+        }
+
+        function copyPaymentAddress() {
+            const addr = getWalletAddress();
+            if (!addr) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(addr).then(function() {
+                    const btn = document.getElementById("btnRevealAddress");
+                    if (btn) {
+                        const prev = btn.textContent;
+                        btn.textContent = "Copied!";
+                        setTimeout(function() { btn.textContent = prev; }, 1500);
+                    }
+                }).catch(function() {
+                    alert("Address: " + addr);
+                });
+            } else {
+                alert("Address: " + addr);
+            }
+        }
+
+        wireSupportEmailLinks();
+
+        const COUNTRY_CURRENCY = {
+            "United States": "USD", "United Kingdom": "GBP", "South Africa": "ZAR", "Philippines": "PHP",
+            "Afghanistan": "AFN", "Albania": "ALL", "Algeria": "DZD", "Andorra": "EUR", "Angola": "AOA",
+            "Antigua and Barbuda": "XCD", "Argentina": "ARS", "Armenia": "AMD", "Australia": "AUD",
+            "Austria": "EUR", "Azerbaijan": "AZN", "Bahamas": "BSD", "Bahrain": "BHD", "Bangladesh": "BDT",
+            "Barbados": "BBD", "Belarus": "BYN", "Belgium": "EUR", "Belize": "BZD", "Benin": "XOF",
+            "Bhutan": "BTN", "Bolivia": "BOB", "Bosnia and Herzegovina": "BAM", "Botswana": "BWP",
+            "Brazil": "BRL", "Brunei": "BND", "Bulgaria": "BGN", "Burkina Faso": "XOF", "Burundi": "BIF",
+            "Cabo Verde": "CVE", "Cambodia": "KHR", "Cameroon": "XAF", "Canada": "CAD",
+            "Central African Republic": "XAF", "Chad": "XAF", "Chile": "CLP", "China": "CNY",
+            "Colombia": "COP", "Comoros": "KMF", "Congo": "XAF", "Costa Rica": "CRC", "Croatia": "EUR",
+            "Cuba": "CUP", "Cyprus": "EUR", "Czechia": "CZK", "Denmark": "DKK", "Djibouti": "DJF",
+            "Dominica": "XCD", "Dominican Republic": "DOP", "Ecuador": "USD", "Egypt": "EGP",
+            "El Salvador": "USD", "Equatorial Guinea": "XAF", "Eritrea": "ERN", "Estonia": "EUR",
+            "Eswatini": "SZL", "Ethiopia": "ETB", "Fiji": "FJD", "Finland": "EUR", "France": "EUR",
+            "Gabon": "XAF", "Gambia": "GMD", "Georgia": "GEL", "Germany": "EUR", "Ghana": "GHS",
+            "Greece": "EUR", "Grenada": "XCD", "Guatemala": "GTQ", "Guinea": "GNF", "Guyana": "GYD",
+            "Haiti": "HTG", "Honduras": "HNL", "Hungary": "HUF", "Iceland": "ISK", "India": "INR",
+            "Indonesia": "IDR", "Iran": "IRR", "Iraq": "IQD", "Ireland": "EUR", "Israel": "ILS",
+            "Italy": "EUR", "Jamaica": "JMD", "Japan": "JPY", "Jordan": "JOD", "Kazakhstan": "KZT",
+            "Kenya": "KES", "Kiribati": "AUD", "Kuwait": "KWD", "Kyrgyzstan": "KGS", "Laos": "LAK",
+            "Latvia": "EUR", "Lebanon": "LBP", "Lesotho": "LSL", "Liberia": "LRD", "Libya": "LYD",
+            "Liechtenstein": "CHF", "Lithuania": "EUR", "Luxembourg": "EUR", "Madagascar": "MGA",
+            "Malawi": "MWK", "Malaysia": "MYR", "Maldives": "MVR", "Mali": "XOF", "Malta": "EUR",
+            "Mauritania": "MRU", "Mauritius": "MUR", "Mexico": "MXN", "Micronesia": "USD",
+            "Moldova": "MDL", "Monaco": "EUR", "Mongolia": "MNT", "Montenegro": "EUR", "Morocco": "MAD",
+            "Mozambique": "MZN", "Myanmar": "MMK", "Namibia": "NAD", "Nauru": "AUD", "Nepal": "NPR",
+            "Netherlands": "EUR", "Nicaragua": "NIO", "Niger": "XOF", "Nigeria": "NGN",
+            "North Korea": "USD", "North Macedonia": "MKD", "Norway": "NOK", "Oman": "OMR",
+            "Pakistan": "PKR", "Palau": "USD", "Panama": "USD", "Papua New Guinea": "PGK",
+            "Paraguay": "PYG", "Peru": "PEN", "Poland": "PLN", "Portugal": "EUR", "Qatar": "QAR",
+            "Romania": "RON", "Russia": "RUB", "Rwanda": "RWF", "Samoa": "WST", "San Marino": "EUR",
+            "Saudi Arabia": "SAR", "Senegal": "XOF", "Serbia": "RSD", "Seychelles": "SCR",
+            "Sierra Leone": "SLE", "Singapore": "SGD", "Slovakia": "EUR", "Slovenia": "EUR",
+            "Solomon Islands": "SBD", "Somalia": "SOS", "Spain": "EUR", "Sri Lanka": "LKR",
+            "Sudan": "SDG", "Suriname": "SRD", "Sweden": "SEK", "Switzerland": "CHF", "Syria": "SYP",
+            "Tajikistan": "TJS", "Tanzania": "TZS", "Thailand": "THB", "Timor-Leste": "USD",
+            "Togo": "XOF", "Tonga": "TOP", "Tunisia": "TND", "Turkey": "TRY", "Turkmenistan": "TMT",
+            "Tuvalu": "AUD", "Uganda": "UGX", "Ukraine": "UAH", "United Arab Emirates": "AED",
+            "Uruguay": "UYU", "Uzbekistan": "UZS", "Vanuatu": "VUV", "Venezuela": "VES",
+            "Vietnam": "VND", "Yemen": "YER", "Zambia": "ZMW", "Zimbabwe": "USD"
+        };
+
+        let uploadedPhotoDataURL = null;
+        let eurRatesCache = null;
+        let fxRequestId = 0;
+
+        function fitEuropePassCardScale() {
+            const viewport = document.getElementById("epDocumentViewport");
+            const wrap = document.getElementById("epDocumentScaleWrap");
+            const step3 = document.getElementById("view-step-3");
+            if (!viewport || !wrap || !step3?.classList.contains("active")) return;
+
+            const available = viewport.clientWidth || EP_CARD_WIDTH;
+            const scale = Math.min(1, available / EP_CARD_WIDTH);
+            wrap.style.transform = "scale(" + scale + ")";
+            viewport.style.height = Math.ceil(EP_CARD_HEIGHT * scale) + "px";
+        }
+
+        window.addEventListener("resize", fitEuropePassCardScale);
+        window.addEventListener("orientationchange", fitEuropePassCardScale);
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", fitEuropePassCardScale);
+        } else {
+            fitEuropePassCardScale();
+        }
+
+        function formatLocalMoney(amount, currencyCode) {
+            try {
+                return new Intl.NumberFormat(undefined, {
+                    style: "currency",
+                    currency: currencyCode,
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }).format(amount);
+            } catch {
+                return currencyCode + " " + amount.toFixed(2);
+            }
+        }
+
+        async function loadEurExchangeRates() {
+            if (eurRatesCache) return eurRatesCache;
+
+            try {
+                const res = await fetch("https://open.er-api.com/v6/latest/EUR");
+                const data = await res.json();
+                if (data.result === "success" && data.rates) {
+                    eurRatesCache = data.rates;
+                    return eurRatesCache;
+                }
+            } catch (e) { /* try fallback */ }
+
+            try {
+                const res = await fetch("https://api.frankfurter.app/latest?from=EUR");
+                const data = await res.json();
+                if (data.rates) {
+                    eurRatesCache = { EUR: 1, ...data.rates };
+                    return eurRatesCache;
+                }
+            } catch (e) { /* use static fallback */ }
+
+            eurRatesCache = {
+                EUR: 1, USD: 1.08, GBP: 0.85, NZD: 1.85, AUD: 1.68, CAD: 1.48, ZAR: 20.0,
+                PHP: 62.0, INR: 90.0, JPY: 163, CNY: 7.8, SGD: 1.44, MYR: 5.0, THB: 38,
+                HKD: 8.4, MXN: 19.5, BRL: 5.9, CHF: 0.94, SEK: 11.5, NOK: 11.6, DKK: 7.5,
+                PLN: 4.3, TRY: 34.5, AED: 3.97, SAR: 4.05, QAR: 3.93, KWD: 0.33, NGN: 1650,
+                KES: 138, GHS: 15.7, EGP: 52, PKR: 300, BDT: 130, VND: 27000, IDR: 17500
+            };
+            return eurRatesCache;
+        }
+
+        function convertEurToCurrency(eurAmount, currencyCode, rates) {
+            let code = currencyCode;
+            let rate = rates[code];
+            if (rate == null || rate <= 0) {
+                code = "USD";
+                rate = rates.USD;
+            }
+            if (rate == null || rate <= 0) return null;
+            return { amount: eurAmount * rate, currency: code, rate: rate };
+        }
+
+        async function calculateLocalCurrency(country) {
+            const requestId = ++fxRequestId;
+            const fxTitle = document.getElementById("fx-title");
+            const fxAmount = document.getElementById("fx-amount");
+            const fxRateNote = document.getElementById("fx-rate-note");
+
+            const currencyCode = COUNTRY_CURRENCY[country] || "USD";
+
+            document.getElementById("fee-total-eur").textContent = "€" + FEE_EUR.toFixed(2) + " EUR";
+
+            fxTitle.textContent = "Converting for " + country + " (" + currencyCode + ")…";
+            fxAmount.textContent = "…";
+            fxRateNote.textContent = "";
+
+            const rates = await loadEurExchangeRates();
+            if (requestId !== fxRequestId) return;
+
+            const totalConv = convertEurToCurrency(FEE_EUR, currencyCode, rates);
+
+            if (!totalConv) {
+                fxTitle.textContent = "Conversion unavailable — pay " + FEE_EUR + " EUR";
+                fxAmount.textContent = "€" + FEE_EUR.toFixed(2) + " EUR";
+                return;
+            }
+
+            const usedCode = totalConv.currency;
+            fxTitle.textContent = "Payable in your currency — " + country + " (" + usedCode + ")";
+            fxAmount.textContent = formatLocalMoney(totalConv.amount, usedCode);
+
+            const rateDate = new Date().toLocaleDateString(undefined, { dateStyle: "medium" });
+            fxRateNote.textContent =
+                "Live rate: 1 EUR ≈ " + totalConv.rate.toFixed(4) + " " + usedCode +
+                " · Updated " + rateDate + " · USDT remittance still accepted at gateway.";
+        }
+
+        document.getElementById('hiddenFileInput').addEventListener('change', function() {
+            if(this.files && this.files.length > 0) {
+                const targetedImgFile = this.files[0];
+                document.getElementById('uploadFeedback').textContent = "Image Loaded: " + targetedImgFile.name;
+                
+                const platformReader = new FileReader();
+                platformReader.onload = function(e) {
+                    uploadedPhotoDataURL = e.target.result;
+                };
+                platformReader.readAsDataURL(targetedImgFile);
+            }
+        });
+
+        function navigateStep2() {
+            const first = document.getElementById('inputFirstName').value.trim();
+            const last = document.getElementById('inputLastName').value.trim();
+            const passport = document.getElementById('inputPassport').value.trim();
+            const dob = document.getElementById('inputDOB').value;
+            const resInput = document.getElementById('inputResidence').value;
+
+            if(!first || !last || !passport || !dob || !resInput) {
+                alert('Please fill out all registration profile fields.');
+                return;
+            }
+
+            document.getElementById('view-step-1').classList.remove('active');
+            document.getElementById('view-step-2').classList.add('active');
+            
+            document.getElementById('node-1').classList.add('completed');
+            document.getElementById('node-2').classList.add('active');
+
+            resetPaymentAddressDisplay();
+            calculateLocalCurrency(resInput);
+        }
+
+        document.getElementById('inputResidence').addEventListener('change', function() {
+            if (document.getElementById('view-step-2').classList.contains('active') && this.value) {
+                calculateLocalCurrency(this.value);
+            }
+        });
+
+        function navigateBack1() {
+            document.getElementById('view-step-2').classList.remove('active');
+            document.getElementById('view-step-1').classList.add('active');
+            document.getElementById('node-1').classList.remove('completed');
+            document.getElementById('node-2').classList.remove('active');
+        }
+
+        function formatDocumentDate(dateObject) {
+            const day = String(dateObject.getDate()).padStart(2, "0");
+            const month = String(dateObject.getMonth() + 1).padStart(2, "0");
+            const year = dateObject.getFullYear();
+            return day + "-" + month + "-" + year;
+        }
+
+        function calculateAge(dobDate, currentDate) {
+            let age = currentDate.getFullYear() - dobDate.getFullYear();
+            const monthDiff = currentDate.getMonth() - dobDate.getMonth();
+            if (monthDiff < 0 || (monthDiff === 0 && currentDate.getDate() < dobDate.getDate())) {
+                age--;
+            }
+            return Math.max(age, 0);
+        }
+
+        function processValidation() {
+            const userValidationCode = document.getElementById('voucherCode').value.trim();
+            const errorOverlayText = document.getElementById('errorVoucher');
+
+            if (!userValidationCode) {
+                errorOverlayText.style.display = 'block';
+                return;
+            }
+
+            const firstName = document.getElementById('inputFirstName').value.trim();
+            const lastName = document.getElementById('inputLastName').value.trim();
+            const passport = document.getElementById('inputPassport').value.trim();
+            const dobString = document.getElementById('inputDOB').value;
+            const nationality = document.getElementById('inputResidence').value;
+
+            const validKeys = getValidationKeys(firstName, lastName);
+
+            const codeMatch = validKeys.some(function(key) {
+                return userValidationCode.toLowerCase() === key.toLowerCase();
+            });
+            if (!codeMatch) {
+                errorOverlayText.style.display = 'block';
+                return;
+            }
+            
+            errorOverlayText.style.display = 'none';
+
+            const activeCurrentDate = new Date();
+            const futureExpiryDate = new Date();
+            futureExpiryDate.setFullYear(activeCurrentDate.getFullYear() + 2);
+            const parsedDobObj = new Date(dobString);
+
+            document.getElementById('clientGreetName').textContent = firstName + " " + lastName;
+
+            const age = calculateAge(parsedDobObj, activeCurrentDate);
+            const tempNo = "EU-TMP-" + Math.floor(100000 + Math.random() * 900000);
+            const adiSerial = "ADI-" + Math.floor(1000 + Math.random() * 9000) + "-XY" + String(Math.floor(10 + Math.random() * 90));
+
+            propagateSyncTextText('cardOutName', firstName + " " + lastName);
+            propagateSyncTextText('cardOutAge', age);
+            propagateSyncTextText('cardOutNation', nationality);
+            propagateSyncTextText('cardOutPassport', maskPassport(passport));
+            propagateSyncTextText('cardOutTempNo', tempNo);
+            propagateSyncTextText('cardOutAdiSerial', adiSerial);
+            propagateSyncTextText('cardOutIssued', formatDocumentDate(activeCurrentDate));
+            propagateSyncTextText('cardOutExpiry', formatDocumentDate(futureExpiryDate));
+            propagateSyncTextText('cardOutSignature', firstName + " " + lastName);
+
+            const biometricMountFrames = document.getElementsByClassName('avatarDisplayBox');
+            for(let singleFrame of biometricMountFrames) {
+                if (uploadedPhotoDataURL) {
+                    singleFrame.innerHTML = '<img src="' + uploadedPhotoDataURL + '" alt="Portrait Asset">';
+                } else {
+                    singleFrame.innerHTML = '<div style="font-size:0.55rem; color:#a0aec0; text-align:center; font-weight:700;">BIOMETRIC PORTRAIT</div>';
+                }
+            }
+
+            document.getElementById('view-step-2').classList.remove('active');
+            document.getElementById('view-step-3').classList.add('active');
+            document.getElementById('node-2').classList.add('completed');
+            document.getElementById('node-3').classList.add('active');
+            requestAnimationFrame(fitEuropePassCardScale);
+        }
+
+        function propagateSyncTextText(targetClassName, valueStringToInject) {
+            const outputElementsCollection = document.getElementsByClassName(targetClassName);
+            for(let selectedElement of outputElementsCollection) {
+                selectedElement.textContent = valueStringToInject;
+            }
+        }
+
+        async function downloadEuropePass() {
+            const card = document.getElementById("europePassDocument");
+            const wrap = document.getElementById("epDocumentScaleWrap");
+            const btn = document.getElementById("btnDownload");
+            const originalLabel = btn.textContent;
+            const prevTransform = wrap ? wrap.style.transform : "";
+
+            if (typeof html2canvas !== "function") {
+                alert("Download tool is still loading. Please wait a moment and try again.");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "Preparing download…";
+
+            try {
+                if (wrap) wrap.style.transform = "none";
+                const canvas = await html2canvas(card, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: "#ffffff",
+                    logging: false
+                });
+
+                const nameToken = (card.querySelector(".cardOutName")?.textContent || "document").trim().replace(/[^a-zA-Z0-9-]/g, "-") || "document";
+                const link = document.createElement("a");
+                link.download = "Europe-Pass-Document-" + nameToken + ".png";
+                link.href = canvas.toDataURL("image/png");
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (err) {
+                alert("Could not download the card. Please try again in a moment.");
+            } finally {
+                if (wrap) wrap.style.transform = prevTransform;
+                btn.disabled = false;
+                btn.textContent = originalLabel;
+            }
+        }
+    </script>
+</body>
+</html>
